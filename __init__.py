@@ -23,9 +23,41 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
     pip install <package> -t .
 
 """
+
 from time import sleep
 import json
 import requests
+
+
+DEFAULT_CONNECT_TIMEOUT = 30
+DEFAULT_READ_TIMEOUT = 300
+GET_READ_TIMEOUT = 60
+
+def request(method, url, timeout=None, **kwargs):
+    import requests
+
+    default_connect_timeout = 30
+    default_read_timeout = 300
+    get_read_timeout = 60
+
+    if timeout is None:
+        timeout = GetParams("timeout_opcional")
+    if timeout in (None, ""):
+        timeout = (default_connect_timeout,
+                   get_read_timeout if method.upper() == "GET" else default_read_timeout)
+    elif isinstance(timeout, str):
+        timeout = float(timeout)
+    if isinstance(timeout, (int, float)):
+        timeout = (timeout, timeout)
+
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Server did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as error:
+        raise Exception(f"Connection error: {error}")
 
 
 """
@@ -37,25 +69,9 @@ module = GetParams("module")
     Resuelvo catpcha tipo reCaptchav2
 """
 
-def ocr_space_file(filename, overlay=False, api_key='helloworld', engine=1, scale=False, isTable=False, language='eng'):
-    """ OCR.space API request with local file.
-        Python3.5 - not tested on 2.7
-    :param filename: Your file path & name.
-    :param overlay: Is OCR.space overlay required in your response.
-                    Defaults to False.
-    :param api_key: OCR.space API key.
-                    Defaults to 'helloworld'.
-    :param engine: OCR engine to use.
-                    Defaults to 1. 
-    :param scale: Apply internal upscaling.
-                    Defaults to False.
-    :param isTable: Read a table.
-                    Defaults to False.                                               
-    :param language: Language code to be used in OCR.
-                    List of available language codes can be found on https://ocr.space/OCRAPI
-                    Defaults to 'en'.
-    :return: Result in JSON format.
-    """
+def ocr_space_file(filename, overlay=False, api_key='helloworld', engine=1, scale=False, isTable=False, language='eng', request_func=None):
+    if request_func is None:
+        request_func = request
     try:
         payload = {'isOverlayRequired': overlay,
                 'apikey': api_key,
@@ -65,7 +81,7 @@ def ocr_space_file(filename, overlay=False, api_key='helloworld', engine=1, scal
                 'OCREngine': engine,
                 }
         with open(filename, 'rb') as f:
-            r = requests.post('https://api.ocr.space/parse/image',
+            r = request_func('POST', 'https://api.ocr.space/parse/image',
                             files={filename: f},
                             data=payload,
                             verify=False
@@ -74,6 +90,7 @@ def ocr_space_file(filename, overlay=False, api_key='helloworld', engine=1, scal
     except Exception as e:
         PrintException()
         raise e
+    
 def extract_line_text(json_data, res):
     """Extrae datos específicos del JSON según el valor de 'res'.
     :param json_data: The JSON data as a Python dictionary
@@ -112,11 +129,11 @@ if module == "GetOCR":
     res = GetParams("res")
     if ocr:
   
-        data = ocr_space_file(File,overlay=True, api_key=Key, engine=ocr, scale=xScale, isTable=xTable, language=lang)
+        data = ocr_space_file(File,overlay=True, api_key=Key, engine=ocr, scale=xScale, isTable=xTable, language=lang, request_func=request)
         
     else:
 
-        data = ocr_space_file(File,overlay=True, api_key=Key)
+        data = ocr_space_file(File,overlay=True, api_key=Key, request_func=request)
     if res:
          data = extract_line_text(data, res)
     try:

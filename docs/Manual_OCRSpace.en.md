@@ -8,7 +8,7 @@ This module allows you to extract text from images or PDF files using the OCR.sp
 
 *Read this in other languages: [English](Manual_OCRSpace.md), [Português](Manual_OCRSpace.pr.md), [Español](Manual_OCRSpace.es.md)*
   
-![banner](imgs/Banner_OCRSpace.png o jpg)
+![banner](imgs/Banner_OCRSpace.jpg)
 ## How to install this module
   
 To install the module in Rocketbot Studio, it can be done in two ways:
@@ -48,3 +48,4 @@ Extract text from file.
 |Results presentation||Default|
 |Apply scale|If this box is checked, does some internal upscaling|True|
 |Read a table|If this box is checked, result text is sorted line by line.|True|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|

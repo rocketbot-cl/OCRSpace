@@ -8,7 +8,7 @@ Este módulo permite extraer texto de imágenes o archivos PDF utilizando la API
 
 *Read this in other languages: [English](Manual_OCRSpace.md), [Português](Manual_OCRSpace.pr.md), [Español](Manual_OCRSpace.es.md)*
   
-![banner](imgs/Banner_OCRSpace.png o jpg)
+![banner](imgs/Banner_OCRSpace.jpg)
 ## Como instalar este módulo
   
 Para instalar el módulo en Rocketbot Studio, se puede hacer de dos formas:
@@ -50,3 +50,4 @@ Extrae texto de un archivo.
 |Presentacion Resultados||Default|
 |Aplicar Escala|Si se marca esta casilla, realiza un aumento de escala interno|True|
 |Interpretar tabla|Si se marca esta casilla, el resultado se ordena línea por línea.|True|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
