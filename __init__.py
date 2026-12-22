@@ -25,6 +25,7 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
 """
 
 from time import sleep
+import math
 import json
 import requests
 
@@ -45,10 +46,17 @@ def request(method, url, timeout=None, **kwargs):
     if timeout in (None, ""):
         timeout = (default_connect_timeout,
                    get_read_timeout if method.upper() == "GET" else default_read_timeout)
-    elif isinstance(timeout, str):
-        timeout = float(timeout)
-    if isinstance(timeout, (int, float)):
-        timeout = (timeout, timeout)
+    else:
+        message = "El timeout debe ser un número finito mayor que 0 segundos."
+        try:
+            values = timeout if isinstance(timeout, (tuple, list)) else (timeout, timeout)
+            if len(values) != 2:
+                raise ValueError
+            timeout = tuple(float(value) for value in values)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(message)
+        if not all(math.isfinite(value) and value > 0 for value in timeout):
+            raise ValueError(message)
 
     try:
         return requests.request(method, url, timeout=timeout, **kwargs)
